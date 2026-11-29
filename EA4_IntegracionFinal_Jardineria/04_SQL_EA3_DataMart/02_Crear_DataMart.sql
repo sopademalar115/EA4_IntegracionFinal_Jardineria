@@ -1,0 +1,94 @@
+/* EA3 - CREACION DEL DATA MART basado en el modelo estrella aprobado.
+   Ejecutar una sola vez. Si las tablas ya existen, no las elimina.
+*/
+IF DB_ID('DataMart_Jardineria') IS NULL CREATE DATABASE DataMart_Jardineria;
+GO
+USE DataMart_Jardineria;
+GO
+ 
+IF OBJECT_ID('dbo.DIM_FECHA','U') IS NULL
+CREATE TABLE dbo.DIM_FECHA (
+    FechaKey INT NOT NULL CONSTRAINT PK_DIM_FECHA PRIMARY KEY,
+    Fecha DATE NOT NULL,
+    Dia TINYINT NOT NULL,
+    Mes TINYINT NOT NULL,
+    NombreMes VARCHAR(15) NOT NULL,
+    Trimestre TINYINT NOT NULL,
+    Anio SMALLINT NOT NULL,
+    CONSTRAINT UQ_DIM_FECHA_Fecha UNIQUE (Fecha)
+);
+GO
+IF OBJECT_ID('dbo.DIM_CLIENTE','U') IS NULL
+CREATE TABLE dbo.DIM_CLIENTE (
+    ClienteKey INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_DIM_CLIENTE PRIMARY KEY,
+    IdClienteOrigen INT NOT NULL,
+    NombreCliente VARCHAR(100) NOT NULL,
+    NombreContacto VARCHAR(60) NULL,
+    ApellidoContacto VARCHAR(60) NULL,
+    Ciudad VARCHAR(50) NULL,
+    Region VARCHAR(50) NULL,
+    Pais VARCHAR(50) NULL,
+    CodigoPostal VARCHAR(10) NULL,
+    CONSTRAINT UQ_DIM_CLIENTE_Origen UNIQUE (IdClienteOrigen)
+);
+GO
+IF OBJECT_ID('dbo.DIM_PRODUCTO','U') IS NULL
+CREATE TABLE dbo.DIM_PRODUCTO (
+    ProductoKey INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_DIM_PRODUCTO PRIMARY KEY,
+    IdProductoOrigen INT NOT NULL,
+    CodigoProducto VARCHAR(15) NULL,
+    NombreProducto VARCHAR(70) NOT NULL,
+    Categoria VARCHAR(50) NULL,
+    Proveedor VARCHAR(50) NULL,
+    Dimensiones VARCHAR(25) NULL,
+    PrecioVentaActual DECIMAL(15,2) NULL,
+    CONSTRAINT UQ_DIM_PRODUCTO_Origen UNIQUE (IdProductoOrigen)
+);
+GO
+IF OBJECT_ID('dbo.DIM_VENDEDOR','U') IS NULL
+CREATE TABLE dbo.DIM_VENDEDOR (
+    VendedorKey INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_DIM_VENDEDOR PRIMARY KEY,
+    IdEmpleadoOrigen INT NOT NULL,
+    NombreCompleto VARCHAR(152) NOT NULL,
+    Puesto VARCHAR(50) NULL,
+    Oficina VARCHAR(10) NULL,
+    CiudadOficina VARCHAR(30) NULL,
+    PaisOficina VARCHAR(50) NULL,
+    RegionOficina VARCHAR(50) NULL,
+    CONSTRAINT UQ_DIM_VENDEDOR_Origen UNIQUE (IdEmpleadoOrigen)
+);
+GO
+IF OBJECT_ID('dbo.DIM_ESTADO_PEDIDO','U') IS NULL
+CREATE TABLE dbo.DIM_ESTADO_PEDIDO (
+    EstadoPedidoKey INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_DIM_ESTADO_PEDIDO PRIMARY KEY,
+    Estado VARCHAR(15) NOT NULL,
+    CONSTRAINT UQ_DIM_ESTADO UNIQUE (Estado)
+);
+GO
+IF OBJECT_ID('dbo.FACT_VENTAS','U') IS NULL
+CREATE TABLE dbo.FACT_VENTAS (
+    VentaKey BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_FACT_VENTAS PRIMARY KEY,
+    FechaPedidoKey INT NOT NULL,
+    FechaEsperadaKey INT NOT NULL,
+    FechaEntregaKey INT NULL,
+    ClienteKey INT NOT NULL,
+    ProductoKey INT NOT NULL,
+    VendedorKey INT NOT NULL,
+    EstadoPedidoKey INT NOT NULL,
+    IdPedidoOrigen INT NOT NULL,
+    NumeroLinea SMALLINT NOT NULL,
+    Cantidad INT NOT NULL,
+    PrecioUnidad DECIMAL(15,2) NOT NULL,
+    ImporteLinea DECIMAL(17,2) NOT NULL,
+    CONSTRAINT FK_FACT_FechaPedido FOREIGN KEY (FechaPedidoKey) REFERENCES dbo.DIM_FECHA(FechaKey),
+    CONSTRAINT FK_FACT_FechaEsperada FOREIGN KEY (FechaEsperadaKey) REFERENCES dbo.DIM_FECHA(FechaKey),
+    CONSTRAINT FK_FACT_FechaEntrega FOREIGN KEY (FechaEntregaKey) REFERENCES dbo.DIM_FECHA(FechaKey),
+    CONSTRAINT FK_FACT_Cliente FOREIGN KEY (ClienteKey) REFERENCES dbo.DIM_CLIENTE(ClienteKey),
+    CONSTRAINT FK_FACT_Producto FOREIGN KEY (ProductoKey) REFERENCES dbo.DIM_PRODUCTO(ProductoKey),
+    CONSTRAINT FK_FACT_Vendedor FOREIGN KEY (VendedorKey) REFERENCES dbo.DIM_VENDEDOR(VendedorKey),
+    CONSTRAINT FK_FACT_Estado FOREIGN KEY (EstadoPedidoKey) REFERENCES dbo.DIM_ESTADO_PEDIDO(EstadoPedidoKey),
+    CONSTRAINT CK_FACT_Cantidad CHECK (Cantidad >= 0),
+    CONSTRAINT CK_FACT_Precio CHECK (PrecioUnidad >= 0),
+    CONSTRAINT CK_FACT_Importe CHECK (ImporteLinea >= 0)
+);
+GO

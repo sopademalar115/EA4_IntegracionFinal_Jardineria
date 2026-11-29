@@ -1,0 +1,14 @@
+RESULTADO DE SIMULACIÓN LOCAL (SQLite/Python)
+Fecha de elaboración: 2026-11-27
+No se utilizó SQL Server ni una base real de Jardinería.
+Los datos son sintéticos y sirven solo para mostrar el flujo lógico.
+
+Staging detalle_pedido: 7
+Dimensiones: fecha=4, cliente=3, producto=4, vendedor=2, estado=3
+FACT_VENTAS: 7
+Importe total simulado: 285.70
+Errores aritméticos: 0
+Referencias huérfanas: 0
+Duplicados pedido-línea: 0
+
+Estos valores no son evidencia de ejecución en SQL Server.

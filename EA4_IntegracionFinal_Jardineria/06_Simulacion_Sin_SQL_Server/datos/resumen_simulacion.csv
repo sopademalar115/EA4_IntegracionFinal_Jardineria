@@ -1,0 +1,7 @@
+﻿Metrica,Resultado_simulado
+Filas de staging detalle_pedido,7
+Filas FACT_VENTAS,7
+Importe total,285.70
+Errores calculo importe,0
+Registros con FK huerfana,0
+Claves de pedido-linea duplicadas,0
